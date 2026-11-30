@@ -166,7 +166,11 @@
 
           <div class="form-field">
             <label for="rg">RG</label>
-            <input type="text" id="rg" name="rg" placeholder="00.000.000-0" required>
+            <input type="text" id="rg" name="rg" placeholder="00.000.000-0" aria-describedby="rgAjuda" required>
+            <p class="muted" id="rgAjuda" style="margin-top: 6px;">
+              Se você possui a nova Carteira de Identidade Nacional (CIN), o número do RG é o mesmo do CPF.
+              Nesse caso, informe o mesmo número nos dois campos.
+            </p>
           </div>
 
           <div class="form-field">
@@ -175,7 +179,7 @@
           </div>
 
           <div class="form-field">
-            <label for="cnh">Número da CNH</label>
+            <label for="cnh">Número da CNH (opcional)</label>
             <input type="text" id="cnh" name="cnh">
           </div>
         </fieldset>
