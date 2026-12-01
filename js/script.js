@@ -426,15 +426,38 @@ function validarApenasNumeros(event) {
   input.value = input.value.replace(/\D/g, "");
 }
 
+// Formato nome@dominio.com (usado no blur e na validação da página 1)
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const mensagemEmailInvalido = "Informe um e-mail válido (ex.: nome@dominio.com)";
+
+// Verifica o e-mail ao sair do campo, mostrando ou removendo a mensagem de erro
 function validarEmail(event) {
   const input = event.target;
-  const email = input.value;
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const email = input.value.trim();
+
+  // Com algo digitado, qualquer mensagem anterior é reavaliada;
+  // com o campo vazio, só a de e-mail inválido sai (a de obrigatório fica)
+  const erroAnterior = input.nextElementSibling;
+  if (
+    erroAnterior &&
+    erroAnterior.className === "error-message" &&
+    (email || erroAnterior.textContent === mensagemEmailInvalido)
+  ) {
+    erroAnterior.remove();
+  }
 
   if (email && !emailRegex.test(email)) {
     input.style.borderColor = "#dc3545";
     input.style.background = "#f8d7da";
-  } else {
+
+    const error = document.createElement("div");
+    error.className = "error-message";
+    error.textContent = mensagemEmailInvalido;
+    input.insertAdjacentElement("afterend", error);
+  } else if (
+    !input.nextElementSibling ||
+    input.nextElementSibling.className !== "error-message"
+  ) {
     input.style.borderColor = "";
     input.style.background = "";
   }
@@ -582,6 +605,45 @@ function validatePage(pageIndex) {
       }
     }
   });
+
+  if (page.id === "page1") {
+    // Data de nascimento: completa, ano a partir de 1900 e não futura
+    const nascimento = document.getElementById("nascimento");
+    const ano = parseInt(nascimento.value.split("-")[0], 10);
+    const dataInvalida =
+      nascimento.validity.badInput ||
+      (nascimento.value &&
+        (ano < 1900 || new Date(nascimento.value) > new Date()));
+
+    if (dataInvalida) {
+      valid = false;
+
+      // Substitui o "Este campo é obrigatório" de uma data incompleta
+      const erroAnterior = nascimento.nextElementSibling;
+      if (erroAnterior && erroAnterior.className === "error-message") {
+        erroAnterior.remove();
+      }
+
+      const error = document.createElement("div");
+      error.className = "error-message";
+      error.textContent = "Informe uma data de nascimento válida (dd/mm/aaaa)";
+      nascimento.insertAdjacentElement("afterend", error);
+      nascimento.style.borderColor = "#dc3545";
+      nascimento.style.background = "#f8d7da";
+    }
+
+    // E-mail precisa estar completo, no formato nome@dominio.com
+    const email = document.getElementById("email");
+    if (email.value && !emailRegex.test(email.value.trim())) {
+      valid = false;
+      const error = document.createElement("div");
+      error.className = "error-message";
+      error.textContent = mensagemEmailInvalido;
+      email.insertAdjacentElement("afterend", error);
+      email.style.borderColor = "#dc3545";
+      email.style.background = "#f8d7da";
+    }
+  }
 
   if (page.id === "page4") {
     const formacaoChecked = Array.from(

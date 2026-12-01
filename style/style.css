@@ -840,8 +840,10 @@ textarea:invalid:focus {
         padding: 20px 25px;
     }
 
+    /* No celular a altura segue a proporção da arte (4:1), sem cortar as laterais */
     .header-image {
-        height: 120px;
+        height: auto;
+        aspect-ratio: 4 / 1;
     }
 
     .header-content {
@@ -961,7 +963,7 @@ textarea:invalid:focus {
     }
 
     .header-image {
-        height: 100px;
+        height: auto;
     }
 
     .header-content {
