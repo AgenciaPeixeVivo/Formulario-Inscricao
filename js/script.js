@@ -340,17 +340,24 @@ function consultarCEP() {
 }
 
 /* ------------------------- */
+/*  BACKEND (APPS SCRIPT) */
+/* ------------------------- */
+
+// URL /exec do Apps Script de produção (trocar aqui ao publicar o backend do Ato 45).
+// Em ambiente de teste, ?backend=<URL> usa o backend de testes (ver ambiente.js).
+const URL_BACKEND_PRODUCAO =
+  "https://script.google.com/macros/s/AKfycbxG3zJfn6Gp3sMZnZ0jZHHSJlHI4AsUPkoMTO-TJE0p2Cbx9zrpACNdpXVYcFbxKupM/exec";
+const URL_BACKEND = BACKEND_TESTE || URL_BACKEND_PRODUCAO;
+
+/* ------------------------- */
 /*  VERIFICAR CADASTRO EXISTENTE */
 /* ------------------------- */
 
 async function verificarCadastroExistente(cpf) {
   try {
-    const scriptUrl =
-      "https://script.google.com/macros/s/AKfycbxG3zJfn6Gp3sMZnZ0jZHHSJlHI4AsUPkoMTO-TJE0p2Cbx9zrpACNdpXVYcFbxKupM/exec";
-
     const cpfLimpo = cpf.replace(/\D/g, "");
 
-    const response = await fetch(`${scriptUrl}?acao=verificar&cpf=${cpfLimpo}`);
+    const response = await fetch(`${URL_BACKEND}?acao=verificar&cpf=${cpfLimpo}`);
     const resultado = await response.json();
 
     return resultado.existe;
@@ -972,8 +979,8 @@ form.addEventListener("submit", async function (e) {
     submitBtn.textContent = "Verificando...";
     submitBtn.disabled = true;
 
-    // Em ambiente de teste a planilha não é consultada
-    const jaCadastrado = AMBIENTE_TESTE
+    // Com envio simulado (teste sem ?backend=) a planilha não é consultada
+    const jaCadastrado = ENVIO_SIMULADO
       ? false
       : await verificarCadastroExistente(cpf);
 
@@ -1058,27 +1065,35 @@ form.addEventListener("submit", async function (e) {
       dados.comprovanteTipo = file.type;
     }
 
-    // Em ambiente de teste a inscrição é validada, mas não é enviada ao backend
-    if (AMBIENTE_TESTE) {
+    // Com envio simulado (teste sem ?backend=) a inscrição é validada, mas não é enviada
+    if (ENVIO_SIMULADO) {
       console.log("Ambiente de teste - dados que seriam enviados:", dados);
       alert("AMBIENTE DE TESTE: inscrição validada, mas NÃO enviada.");
       window.location.href = "confirmacao/confirmacao.html";
       return;
     }
 
-    const scriptUrl =
-      "https://script.google.com/macros/s/AKfycbxG3zJfn6Gp3sMZnZ0jZHHSJlHI4AsUPkoMTO-TJE0p2Cbx9zrpACNdpXVYcFbxKupM/exec";
-
-    const response = await fetch(scriptUrl, {
+    const response = await fetch(URL_BACKEND, {
       method: "POST",
       body: new URLSearchParams(dados),
     });
 
-    if (response.ok) {
-      window.location.href = "confirmacao/confirmacao.html";
-    } else {
+    if (!response.ok) {
       throw new Error("Erro no servidor");
     }
+
+    // O Apps Script responde 200 mesmo ao recusar; a recusa por prazo vem no corpo
+    const resposta = await response.text();
+    if (resposta.includes("fora_do_periodo")) {
+      alert(
+        "O período de inscrições está encerrado ou ainda não começou. Sua inscrição não foi registrada.",
+      );
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+      return;
+    }
+
+    window.location.href = "confirmacao/confirmacao.html";
   } catch (error) {
     console.error("Erro detalhado:", error);
     alert("Erro ao enviar o formulário. Tente novamente.");

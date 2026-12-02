@@ -7,14 +7,28 @@ const AMBIENTE_TESTE =
   ["localhost", "127.0.0.1"].includes(location.hostname) ||
   location.hostname.endsWith(".netlify.app");
 
+// Em teste, ?backend=<URL /exec de um Apps Script> liga o envio real para esse
+// backend de testes. Fora do ambiente de teste o parâmetro é ignorado.
+const parametroBackend = new URLSearchParams(location.search).get("backend");
+const BACKEND_TESTE =
+  AMBIENTE_TESTE &&
+  parametroBackend &&
+  parametroBackend.startsWith("https://script.google.com/macros/s/")
+    ? parametroBackend
+    : null;
+
+// Envio simulado: ambiente de teste sem backend de testes informado
+const ENVIO_SIMULADO = AMBIENTE_TESTE && !BACKEND_TESTE;
+
 if (AMBIENTE_TESTE) {
   document.addEventListener("DOMContentLoaded", () => {
     const faixa = document.createElement("div");
     faixa.id = "faixa-ambiente-teste";
     faixa.style.cssText =
       "background:#fff3cd;border:2px solid #ffc107;color:#856404;border-radius:12px;padding:12px 20px;margin:0 auto 20px;max-width:800px;text-align:center;font-weight:bold;";
-    faixa.textContent =
-      "AMBIENTE DE TESTE — as inscrições não são enviadas para a planilha";
+    faixa.textContent = BACKEND_TESTE
+      ? "AMBIENTE DE TESTE — as inscrições são enviadas para o BACKEND DE TESTES"
+      : "AMBIENTE DE TESTE — as inscrições não são enviadas para a planilha";
     document.body.prepend(faixa);
   });
 }
