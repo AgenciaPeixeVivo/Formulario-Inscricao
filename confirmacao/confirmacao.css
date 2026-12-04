@@ -385,6 +385,12 @@ body {
     top: -15px;
     transform: translateX(-50%);
   }
+
+  /* No celular a altura segue a proporção da arte (4:1), sem cortar as laterais */
+  .header-image {
+    height: auto;
+    aspect-ratio: 4 / 1;
+  }
 }
 
 @media (max-width: 480px) {

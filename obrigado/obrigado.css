@@ -313,8 +313,10 @@ body {
         border-radius: 10px;
     }
 
+    /* No celular a altura segue a proporção da arte (4:1), sem cortar as laterais */
     .header-image {
-        height: 100px;
+        height: auto;
+        aspect-ratio: 4 / 1;
         border-radius: 10px 10px 0 0;
     }
 
@@ -407,7 +409,7 @@ body {
     }
 
     .header-image {
-        height: 80px;
+        height: auto;
         border-radius: 8px 8px 0 0;
     }
 
