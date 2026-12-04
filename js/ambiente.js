@@ -9,7 +9,22 @@ const AMBIENTE_TESTE =
 
 // Em teste, ?backend=<URL /exec de um Apps Script> liga o envio real para esse
 // backend de testes. Fora do ambiente de teste o parâmetro é ignorado.
-const parametroBackend = new URLSearchParams(location.search).get("backend");
+// A escolha fica guardada na aba (sessionStorage) para sobreviver aos links
+// "Voltar ao Início", que abrem o formulário sem o parâmetro.
+const backendDaUrl = AMBIENTE_TESTE
+  ? new URLSearchParams(location.search).get("backend")
+  : null;
+let backendGuardado = null;
+try {
+  if (backendDaUrl) {
+    sessionStorage.setItem("backendTeste", backendDaUrl);
+  } else if (AMBIENTE_TESTE) {
+    backendGuardado = sessionStorage.getItem("backendTeste");
+  }
+} catch (e) {
+  // Armazenamento bloqueado: vale só o parâmetro da URL
+}
+const parametroBackend = backendDaUrl || backendGuardado;
 const BACKEND_TESTE =
   AMBIENTE_TESTE &&
   parametroBackend &&
