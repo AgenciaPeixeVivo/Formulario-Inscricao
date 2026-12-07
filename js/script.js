@@ -941,9 +941,8 @@ function toggleCamposTaxa() {
     // MODO ISENTO
     infoIsento.classList.remove("hidden");
     camposPagamento.classList.add("hidden");
-    labelComprovante.textContent = "Envie o requerimento de isenção";
-    comprovanteInput.placeholder =
-      "Anexe o requerimento preenchido e comprovantes";
+    labelComprovante.textContent = "Envie o comprovante de isenção";
+    comprovanteInput.placeholder = "Anexe o comprovante de isenção";
   } else if (valorSelecionado) {
     // MODO COM TAXA
     infoIsento.classList.add("hidden");

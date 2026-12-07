@@ -82,7 +82,7 @@ Funciona perfeitamente em:
 
 ## 👥 Créditos e Desenvolvimento
 
-Desenvolvido por: **Thiago Feldner – InterOp**  
+Desenvolvido por: **Thiago Feldner/Bruno Paulino – InterOp**  
 Para: **Agência Peixe Vivo**  
 Tipo: **Sistema de Inscrição para Processo Seletivo**
 
