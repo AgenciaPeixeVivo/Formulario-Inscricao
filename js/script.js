@@ -968,6 +968,14 @@ function toggleCamposTaxa() {
 form.addEventListener("submit", async function (e) {
   e.preventDefault();
 
+  // Enter num campo de texto dispara o envio em qualquer etapa (comportamento
+  // do navegador). Fora da última etapa, o Enter apenas avança, como o botão.
+  if (current !== pages.length - 1) {
+    const botaoAvancar = pages[current].querySelector(".next");
+    if (botaoAvancar) botaoAvancar.click();
+    return;
+  }
+
   // VERIFICAÇÃO DE CADASTRO DUPLICADO
   const cpfInput = document.getElementById("cpf");
   if (cpfInput && cpfInput.value.replace(/\D/g, "").length === 11) {
@@ -1020,12 +1028,17 @@ form.addEventListener("submit", async function (e) {
     return;
   }
 
-  if (!validatePage(current)) {
-    const firstError = document.querySelector(".error-message");
-    if (firstError) {
-      firstError.scrollIntoView({ behavior: "smooth", block: "center" });
+  // Valida todas as etapas antes de enviar; volta para a primeira com erro
+  for (let i = 0; i < pages.length; i++) {
+    if (!validatePage(i)) {
+      current = i;
+      showPage(current);
+      const firstError = pages[i].querySelector(".error-message");
+      if (firstError) {
+        firstError.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return;
     }
-    return;
   }
 
   const lgpdRadio = document.querySelector('input[name="lgpd"]:checked');
@@ -1044,7 +1057,11 @@ form.addEventListener("submit", async function (e) {
     const dados = {};
 
     for (let [key, value] of formData.entries()) {
-      dados[key] = value;
+      // Campos com várias opções marcadas (ex.: formação) são gravados juntos,
+      // separados por vírgula, em vez de cada valor sobrescrever o anterior
+      dados[key] = Object.prototype.hasOwnProperty.call(dados, key)
+        ? `${dados[key]}, ${value}`
+        : value;
     }
 
     checkboxesFormacao.forEach((cb) => {
