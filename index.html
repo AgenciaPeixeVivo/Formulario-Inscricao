@@ -46,9 +46,8 @@
       <div class="alert-icon" aria-hidden="true">⚠️</div>
       <div class="alert-content">
         <strong
-          >A FINALIZAÇÃO DA INSCRIÇÃO SOMENTE OCORRERÁ APÓS O PAGAMENTO E ENVIO
-          DO COMPROVANTE DE INSCRIÇÃO OU DO ENVIO DO COMPROVANTE DE
-          ISENÇÃO.</strong
+          >A FINALIZAÇÃO DA INSCRIÇÃO SOMENTE OCORRERÁ APÓS O PAGAMENTO DA TAXA
+          E O ENVIO DO COMPROVANTE DE PAGAMENTO.</strong
         >
       </div>
     </div>
@@ -579,14 +578,15 @@
 
             <div class="form-field">
               <label for="taxa" class="obrigatorio"
-                >Taxa de Inscrição OU Isenção</label
+                >Taxa de Inscrição</label
               >
               <select id="taxa" name="taxa" required>
                 <option value="">Selecione</option>
                 <option value="60">Cargos 1 e 2 - R$60,00</option>
                 <option value="90">Cargos 3 e 4 - R$90,00</option>
                 <option value="120">Cargo 5 - R$120,00</option>
-                <option value="isento">Isento (pedido de isenção deferido)</option>
+                <!-- Isenção retirada: prazo para solicitar o benefício encerrado (14/12/2026) -->
+                <!-- <option value="isento">Isento (pedido de isenção deferido)</option> -->
               </select>
             </div>
 
